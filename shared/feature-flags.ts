@@ -39,6 +39,7 @@ export const FEATURE_FLAGS = {
   skillSelfImprovement: "FF_SKILL_SELF_IMPROVEMENT",
   cloudflareAccess: "FF_CLOUDFLARE_ACCESS",
   ferryBridge: "FF_FERRY_BRIDGE",
+  docmostAi: "FF_DOCMOST_AI",
 } as const;
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

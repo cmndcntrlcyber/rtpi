@@ -1,5 +1,7 @@
 # Cloudflare Tunnel ingress rules — generated from this template by build.sh Phase 03
-# Placeholders: __HOST_IP__, __SLUG__, __DOMAIN__, __TUNNEL_ID__
+# Placeholders: __HOST_IP__, __SLUG__, __DOMAIN__, __TUNNEL_ID__,
+#   __KASM_PUBLIC_HTTPS_PORT__, __RTPI_PORT__, __EMPIRE_PORT__,
+#   __DOCMOST_PORT__, __WORKBENCH_PORT__, __NEXUS_KALI_VNC_PORT__
 
 tunnel: __TUNNEL_ID__
 credentials-file: /etc/cloudflared/__TUNNEL_ID__.json
@@ -7,14 +9,14 @@ credentials-file: /etc/cloudflared/__TUNNEL_ID__.json
 ingress:
   # ── bare-slug ──
   - hostname: __SLUG__.__DOMAIN__
-    service: https://__HOST_IP__:8443
+    service: https://__HOST_IP__:__KASM_PUBLIC_HTTPS_PORT__
     originRequest:
       noTLSVerify: true
       connectTimeout: 30s
 
   # ── admin ──
   - hostname: __SLUG__-admin.__DOMAIN__
-    service: http://__HOST_IP__:3001
+    service: http://__HOST_IP__:__RTPI_PORT__
     originRequest:
       connectTimeout: 10s
 
@@ -26,7 +28,7 @@ ingress:
 
   # ── empire ──
   - hostname: __SLUG__-empire.__DOMAIN__
-    service: http://__HOST_IP__:1337
+    service: http://__HOST_IP__:__EMPIRE_PORT__
     originRequest:
       connectTimeout: 10s
 
@@ -39,14 +41,14 @@ ingress:
 
   # ── kasm ──
   - hostname: __SLUG__-kasm.__DOMAIN__
-    service: https://__HOST_IP__:8443
+    service: https://__HOST_IP__:__KASM_PUBLIC_HTTPS_PORT__
     originRequest:
       noTLSVerify: true
       connectTimeout: 30s
 
   # ── wiki ──
   - hostname: __SLUG__-wiki.__DOMAIN__
-    service: http://__HOST_IP__:13000
+    service: http://__HOST_IP__:__DOCMOST_PORT__
     originRequest:
       connectTimeout: 10s
 
@@ -66,13 +68,13 @@ ingress:
 
   # ── workbench ──
   - hostname: __SLUG__-workbench.__DOMAIN__
-    service: http://__HOST_IP__:3020
+    service: http://__HOST_IP__:__WORKBENCH_PORT__
     originRequest:
       connectTimeout: 10s
 
   # ── api ──
   - hostname: __SLUG__-api.__DOMAIN__
-    service: http://__HOST_IP__:3001
+    service: http://__HOST_IP__:__RTPI_PORT__
     originRequest:
       connectTimeout: 30s
 

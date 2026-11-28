@@ -1,0 +1,42 @@
+# RTPI DocMost AI Proxy
+# Reverse proxy for DocMost with AI toolbar injection on port 13001
+# External access: c3s-wiki.onoiroi.us -> Cloudflare Tunnel -> :13001 -> docmost:3000
+
+:13001 {
+    # AI toolbar static assets
+    handle /docmost-ai/* {
+        root * /srv/docmost-ai
+        file_server
+    }
+
+    # Proxy AI API calls to RTPI backend (same-origin, no CORS needed)
+    handle /api/v1/docmost-ai/* {
+        reverse_proxy {$RTPI_BACKEND_URL:host.docker.internal:3001}
+    }
+
+    # Proxy everything else to DocMost, inject toolbar script into </head>
+    handle {
+        reverse_proxy docmost:3000 {
+            header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
+        }
+        replace </head> "<script src=\"/docmost-ai/toolbar.js\" defer></script></head>"
+    }
+
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        X-Frame-Options SAMEORIGIN
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy strict-origin-when-cross-origin
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+
+    log {
+        output file /var/log/caddy/access.log
+        format json
+    }
+
+    handle_errors {
+        respond "{http.error.status_code} {http.error.status_text}"
+    }
+}

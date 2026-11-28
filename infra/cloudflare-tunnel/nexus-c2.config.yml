@@ -1,0 +1,16 @@
+# Cloudflare Tunnel ingress rules for nexus-c2 (dedicated C2 tunnel)
+# Tunnel ID: be5db972-d056-40eb-8721-3a0e0bd8bcc7
+
+tunnel: nexus-c2
+credentials-file: /etc/cloudflared/nexus-c2.json
+
+ingress:
+  # ── primary C2 (gRPC) ──
+  - hostname: c2.onoiroi.us
+    service: grpc://localhost:50052
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+
+  # ── Catch-all ──
+  - service: http_status:404

@@ -102,10 +102,12 @@ import ctiRoutes from "./api/v1/cti";
 import knowledgeRoutes from "./api/v1/knowledge";
 import stixRoutes from "./api/v1/stix";
 import docmostRoutes from "./api/v1/docmost";
+import docmostAiRoutes from "./api/v1/docmost-ai";
 import frameworkDeployRoutes from "./api/v1/framework-deploy";
 import infrastructureCertificatesRoutes from "./api/v1/infrastructure-certificates";
 import harnessEvaluationsRoutes from "./api/v1/harness-evaluations";
 import ferryRoutes from "./api/v1/ferry";
+import harnessRoutes from "./api/v1/harness";
 import { readFeatureFlags } from "@shared/feature-flags";
 import "./services/rd-feedback-loop"; // Activate R&D tool testing feedback loop
 import { initializeDefaultAdmin } from "./services/admin-initialization";
@@ -263,6 +265,7 @@ app.use("/api/v1/cti", ctiRoutes);
 app.use("/api/v1/knowledge", knowledgeRoutes);
 app.use("/api/v1/stix", stixRoutes);
 app.use("/api/v1/docmost", docmostRoutes);
+app.use("/api/v1/docmost-ai", docmostAiRoutes);
 app.use("/api/v1/deployments", frameworkDeployRoutes);
 app.use("/api/v1/infrastructure/certificates", infrastructureCertificatesRoutes);
 app.use("/api/v1/attack", attackRoutes);
@@ -312,6 +315,7 @@ app.use("/api/v1/bug-bounty-import", bugBountyImportRoutes);
 app.use("/api/v1/agent-chat", agentChatRoutes);
 app.use("/api/v1/harness-evaluations", harnessEvaluationsRoutes);
 app.use("/api/v1/ferry", ferryRoutes);
+app.use("/api/v1/harness", harnessRoutes);
 app.use("/api/v1/nexus-kali", nexusKaliRoutes);
 
 // Bug-hunter admin/introspection routes (FF_BUG_HUNTER). Workflow + query

@@ -44,9 +44,9 @@ ingress:
       noTLSVerify: true
       connectTimeout: 30s
 
-  # ── wiki ──
+  # ── wiki (via Caddy AI proxy) ──
   - hostname: c3s-wiki.onoiroi.us
-    service: http://192.168.8.248:13000
+    service: http://192.168.8.248:13001
     originRequest:
       connectTimeout: 10s
 
@@ -80,6 +80,41 @@ ingress:
   - hostname: c3s-join.onoiroi.us
     service: http://192.168.8.248:8099
     originRequest:
+      connectTimeout: 30s
+
+  # ── rtpi desktop (192.168.8.186) ──
+  - hostname: c3s-rtpi.onoiroi.us
+    service: https://192.168.8.186:6903
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+
+  # ── backup C2 (gRPC) ──
+  - hostname: backup.onoiroi.us
+    service: grpc://localhost:50052
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+
+  # ── cdn C2 failover (gRPC) ──
+  - hostname: cdn.onoiroi.us
+    service: grpc://localhost:50052
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+
+  # ── root domain ──
+  - hostname: onoiroi.us
+    service: https://192.168.8.248:8443
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+
+  # ── wildcard catch-all ──
+  - hostname: "*.onoiroi.us"
+    service: https://192.168.8.248:8443
+    originRequest:
+      noTLSVerify: true
       connectTimeout: 30s
 
   # ── Catch-all ──

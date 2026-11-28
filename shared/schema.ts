@@ -80,7 +80,8 @@ export const healthStatusEnum = pgEnum("health_status", ["healthy", "degraded", 
 
 // Ollama AI enums
 export const ollamaModelStatusEnum = pgEnum("ollama_model_status", ["available", "downloading", "loading", "loaded", "unloaded", "error"]);
-export const aiProviderEnum = pgEnum("ai_provider", ["ollama", "openai", "anthropic", "llama.cpp"]);
+export const aiProviderEnum = pgEnum("ai_provider", ["ollama", "openai", "anthropic", "llama.cpp", "vllm"]);
+export const docmostAiActionEnum = pgEnum("docmost_ai_action", ["summarize", "rewrite", "complete", "translate", "explain", "qa"]);
 
 // Agent deployment enums
 export const agentBuildStatusEnum = pgEnum("agent_build_status", ["pending", "building", "completed", "failed", "cancelled"]);
@@ -274,6 +275,10 @@ export const operations = pgTable("operations", {
   // Phase 3: Pipeline automation
   pipelineStatus: json("pipeline_status"),
   automationEnabled: boolean("automation_enabled").notNull().default(true),
+
+  // Phase 4: Harness engagement sync
+  harnessEngagementId: text("harness_engagement_id"),
+  scopeTargets: json("scope_targets").default([]),
 
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -2110,6 +2115,22 @@ export const aiEnrichmentLogs = pgTable("ai_enrichment_logs", {
   success: boolean("success").default(true),
   errorMessage: text("error_message"),
   metadata: json("metadata").default({}),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const docmostAiLogs = pgTable("docmost_ai_logs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id").notNull(),
+  pageId: text("page_id"),
+  action: docmostAiActionEnum("action").notNull(),
+  provider: aiProviderEnum("provider").notNull(),
+  modelUsed: text("model_used").notNull(),
+  prompt: text("prompt").notNull(),
+  response: text("response"),
+  tokensUsed: integer("tokens_used"),
+  durationMs: integer("duration_ms"),
+  success: boolean("success").notNull().default(true),
+  errorMessage: text("error_message"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

@@ -9,6 +9,16 @@ services:
     network_mode: host
     restart: unless-stopped
 
+  # Cloudflare Tunnel — dedicated C2 (isolated from RTPI, serves c2.onoiroi.us)
+  cloudflared-c2:
+    image: cloudflare/cloudflared:latest
+    container_name: nexus-cloudflared-c2
+    command: tunnel run --token ${NEXUS_C2_TUNNEL_TOKEN}
+    environment:
+      - TUNNEL_METRICS=0.0.0.0:9302
+    network_mode: host
+    restart: unless-stopped
+
   # PostgreSQL Database (pgvector for memory embeddings)
   postgres:
     image: pgvector/pgvector:pg16
@@ -1177,6 +1187,45 @@ services:
         max-file: "3"
 
   # ===========================================================================
+  # DocMost AI Proxy — Caddy reverse proxy with AI toolbar injection
+  # Sits in front of DocMost, injects the AI toolbar JS, and proxies
+  # AI API calls to the RTPI backend for same-origin access.
+  # Usage: docker compose --profile docmost up -d
+  # Access: http://localhost:13001 (proxied DocMost with AI toolbar)
+  # ===========================================================================
+
+  docmost-caddy:
+    build: ./docker/docmost-caddy
+    container_name: rtpi-docmost-caddy
+    profiles:
+      - docmost
+    restart: unless-stopped
+    ports:
+      - "13001:13001"
+    volumes:
+      - docmost-caddy-data:/data
+      - ./configs/rtpi-docmost/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist/docmost-ai:/srv/docmost-ai:ro
+    depends_on:
+      docmost:
+        condition: service_healthy
+    networks:
+      - rtpi-network
+    dns:
+      - 127.0.0.11
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 13001"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 45s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ===========================================================================
   # Chromium Headless Shell (v2.9.1 Phase 3 — app-side PDF generation)
   # Small alpine-based Chrome devtools-protocol endpoint used by the
   # documentRenderer service. Bind 127.0.0.1 only — never exposed externally.
@@ -1473,6 +1522,7 @@ volumes:
   sysreptor-caddy-data:
   # Docmost storage volume (v2.9.1 Phase 8)
   docmost-data:
+  docmost-caddy-data:
   # Portainer volume
   portainer-data:
   # Kasm containerized workspace volumes

@@ -35,10 +35,16 @@
 -empire     |              | http://0.0.0.0:1337   | false     | false
 -mgmt       | management   | https://0.0.0.0:9443  | false     | true
 -kasm       | kasm         | https://0.0.0.0:8443  | true      | true
--wiki       | docmost      | http://0.0.0.0:13000  | false     | false
+-wiki       | docmost      | http://0.0.0.0:13001  | false     | false
 -vscode     | kasm         | https://0.0.0.0:6901  | true      | true
 -kali       | kasm         | https://0.0.0.0:6903  | true      | true
 -workbench  |              | http://0.0.0.0:3020   | false     | false
 -api        |              | http://0.0.0.0:3001   | true      | false
 -join       |              | http://0.0.0.0:8099   | false     | false
 -a2a        |              | grpc://localhost:50052 | false     | false
+
+# ── Non-slug C2 domains (routed via tunnel, not ${SLUG}-prefixed) ────────────
+# These bypass the slug prefix. DNS CNAMEs point directly to their tunnels.
+# backup and cdn route through rtpi-c3s; c2 has its own nexus-c2 tunnel.
+# Managed in: infra/cloudflare-tunnel/config.yml (backup, cdn)
+#             infra/cloudflare-tunnel/nexus-c2.config.yml (c2)

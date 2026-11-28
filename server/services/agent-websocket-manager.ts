@@ -203,10 +203,12 @@ export class AgentWebSocketManager {
 
       case "approve":
         this.handleApprovalResponse(message.approvalId!, true, message.reason);
+        this.forwardApprovalToFerry(message.approvalId!, true, message.reason);
         break;
 
       case "deny":
         this.handleApprovalResponse(message.approvalId!, false, message.reason);
+        this.forwardApprovalToFerry(message.approvalId!, false, message.reason);
         break;
 
       case "abort":
@@ -420,6 +422,19 @@ export class AgentWebSocketManager {
     });
 
     pending.resolve({ approved, reason });
+  }
+
+  // --------------------------------------------------------------------------
+  // Ferry approval forwarding
+  // --------------------------------------------------------------------------
+
+  private forwardApprovalToFerry(approvalId: string, approved: boolean, reason?: string): void {
+    import("./ferry-client").then(({ ferryClient }) => {
+      if (!ferryClient.isAvailable()) return;
+      ferryClient.submitApproval({ approval_id: approvalId, approved, reason }).catch((err) => {
+        log.debug(`[AgentWebSocket] Ferry approval forward (may not be ferry-originated): ${err}`);
+      });
+    });
   }
 
   // --------------------------------------------------------------------------
